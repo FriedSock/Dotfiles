@@ -192,7 +192,9 @@ au FileType gitcommit setlocal colorcolumn=50
 
 " Mappings {{{1
 let mapleader=","
-" ,= / ,- resize Claude Code's inline images, ,o opens one in a modal
+" Terminal buffers running Claude Code get filetype=claude, with ,= / ,- to
+" resize its inline images, ,o to open one in a modal and Ctrl-o for Claude
+" Code's expand / collapse (lua/claude_images.lua)
 lua require('claude_images').setup()
 
 command! W :w
@@ -437,9 +439,6 @@ nnoremap <leader>u :call ExecuteAndPaste("ruby -e \"require 'securerandom'; puts
 " Terminal {{{1
  augroup TerminalStuff
    autocmd TermOpen * setlocal nonumber norelativenumber
-   " Ctrl-o in normal mode goes to the program (e.g. Claude Code's expand /
-   " collapse) instead of jumping back through the jumplist
-   autocmd TermOpen * nnoremap <buffer> <C-o> <Cmd>call chansend(b:terminal_job_id, "\x0f")<CR>
  augroup END
 
 command! -nargs=* T bot 6split  | terminal
