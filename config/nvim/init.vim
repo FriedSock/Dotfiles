@@ -437,6 +437,9 @@ nnoremap <leader>u :call ExecuteAndPaste("ruby -e \"require 'securerandom'; puts
 " Terminal {{{1
  augroup TerminalStuff
    autocmd TermOpen * setlocal nonumber norelativenumber
+   " Ctrl-o in normal mode goes to the program (e.g. Claude Code's expand /
+   " collapse) instead of jumping back through the jumplist
+   autocmd TermOpen * nnoremap <buffer> <C-o> <Cmd>call chansend(b:terminal_job_id, "\x0f")<CR>
  augroup END
 
 command! -nargs=* T bot 6split  | terminal
