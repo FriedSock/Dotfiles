@@ -105,6 +105,27 @@ function M.open()
   end)
 end
 
+-- Send Ctrl-o (expand / collapse) to Claude Code. Collapsing makes it reprint
+-- the conversation; with the scrollback full, old lines drop off the top and
+-- Neovim keeps the normal-mode cursor on the text it was on, which drags the
+-- view up the conversation. If the view was at the bottom, follow the output
+-- back down, as terminal mode would.
+function M.toggle_expand()
+  local win, buf = vim.api.nvim_get_current_win(), vim.api.nvim_get_current_buf()
+  local follow = vim.fn.line("w$") >= vim.fn.line("$") - 1
+  vim.fn.chansend(vim.b.terminal_job_id, "\x0f")
+  if not follow then
+    return
+  end
+  for _, ms in ipairs({ 100, 300, 700, 1500 }) do -- the reprint streams in over ~1s
+    vim.defer_fn(function()
+      if vim.api.nvim_win_is_valid(win) and vim.api.nvim_win_get_buf(win) == buf and vim.fn.mode() == "n" then
+        vim.api.nvim_win_set_cursor(win, { vim.api.nvim_buf_line_count(buf), 0 })
+      end
+    end, ms)
+  end
+end
+
 -- Is `claude` running under this terminal's shell? Looks a few levels down,
 -- in case it was started through a wrapper.
 local function runs_claude(pid, depth)
@@ -125,7 +146,7 @@ local MAPS = {
   { "<leader>=", function() M.resize(STEP) end, "Claude image: larger" },
   { "<leader>-", function() M.resize(-STEP) end, "Claude image: smaller" },
   { "<leader>o", function() M.open() end, "Claude image: open in modal" },
-  { "<C-o>", function() vim.fn.chansend(vim.b.terminal_job_id, "\x0f") end, "Claude Code: expand / collapse" },
+  { "<C-o>", function() M.toggle_expand() end, "Claude Code: expand / collapse" },
 }
 
 local function map(buf)
@@ -171,6 +192,9 @@ function M.setup()
   })
   for _, buf in ipairs(vim.api.nvim_list_bufs()) do
     M.detect(buf)
+    if vim.bo[buf].filetype == "claude" then
+      map(buf) -- already claude (setup run again): FileType won't fire
+    end
   end
 end
 

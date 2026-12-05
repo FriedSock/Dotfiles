@@ -343,8 +343,6 @@ autocmd! User GoyoLeave nested call <SID>goyo_leave()
 if has('nvim')
   tnoremap jk <c-\><c-n>
   nmap <BS> <C-W>h
-
-  let g:terminal_scrollback_buffer_size = 100000
 endif
 
 if (has("termguicolors"))
@@ -439,6 +437,7 @@ nnoremap <leader>u :call ExecuteAndPaste("ruby -e \"require 'securerandom'; puts
 " Terminal {{{1
  augroup TerminalStuff
    autocmd TermOpen * setlocal nonumber norelativenumber
+   autocmd TermOpen * setlocal scrollback=100000
  augroup END
 
 command! -nargs=* T bot 6split  | terminal
