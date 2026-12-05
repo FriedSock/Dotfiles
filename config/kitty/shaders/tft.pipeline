@@ -1,4 +1,9 @@
 startgroup
+    # On at startup. `shader_event tft` (or `kitten @ action shader_event tft`) toggles it;
+    # `tft-off` / `tft-on` set it explicitly (used by the nvim-image skill's modal).
+    animation_start os-window-focus-in | user:tft-on
+    animation_stop user:tft-off
+    animation_toggle user:tft
     var float RESOLUTION 6.0
     var float STRENGTH 0.6
     shaders tft.slang

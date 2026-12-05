@@ -83,11 +83,13 @@ Plug 'mhartington/oceanic-next'
 Plug 'sphamba/smear-cursor.nvim'
 Plug 'ankushbhagats/pastel.nvim'
 Plug 'sainnhe/everforest'
+Plug 'folke/snacks.nvim'
 
 call plug#end()
 
 lua require('smear_cursor').enabled = true
 lua require('pastel').setup()
+lua require('snacks').setup({ image = { enabled = true } })
 
 " Folding {{{1
 set foldmethod=marker
@@ -190,6 +192,8 @@ au FileType gitcommit setlocal colorcolumn=50
 
 " Mappings {{{1
 let mapleader=","
+" ,= / ,- resize Claude Code's inline images, ,o opens one in a modal
+lua require('claude_images').setup()
 
 command! W :w
 command! Wq :wq
